@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en-GB">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="Vivian Edema's Python portfolio project on loan data cleaning and exploratory analysis.">
+    <title>Loan Default Analysis | Project 10 | Vivian Edema</title>
+
+    <style>
+        :root {
+            --paper: #f7f4ed;
+            --white: #fffdf8;
+            --ink: #172f2c;
+            --muted: #4b6059;
+            --green: #164c3e;
+            --line: #d8dfd3;
+            --mint: #e9f0e6;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font: 1rem/1.65 system-ui, sans-serif;
+        }
+
+        a {
+            color: var(--green);
+            text-underline-offset: 0.2em;
+        }
+
+        a:focus-visible,
+        summary:focus-visible {
+            outline: 3px solid #a05219;
+            outline-offset: 4px;
+        }
+
+        .wrap {
+            width: min(1080px, calc(100% - 2rem));
+            margin-inline: auto;
+        }
+
+        .site-header {
+            border-bottom: 1px solid var(--line);
+            padding: 0.95rem 0;
+        }
+
+        .site-header .wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem 1rem;
+            flex-wrap: wrap;
+        }
+
+        .site-header p {
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .hero {
+            padding: clamp(2.5rem, 7vw, 5rem) 0 2rem;
+        }
+
+        .label {
+            color: var(--green);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        h1,
+        h2 {
+            font-family: Georgia, serif;
+            font-weight: 500;
+            line-height: 1.08;
+        }
+
+        h1 {
+            font-size: clamp(2.8rem, 8vw, 5.8rem);
+            margin: 0.15em 0 0.25em;
+            max-width: 13ch;
+        }
+
+        h2 {
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            margin: 0 0 0.65rem;
+        }
+
+        .hero>p:last-of-type {
+            max-width: 65ch;
+            color: var(--muted);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 1px;
+            margin: 0 0 2.5rem;
+            padding: 1px;
+            background: var(--line);
+            overflow: hidden;
+            border-radius: 0.75rem;
+        }
+
+        .stats div {
+            padding: 1.1rem;
+            background: var(--white);
+        }
+
+        .stats dt {
+            color: var(--muted);
+        }
+
+        .stats dd {
+            margin: 0;
+            font-size: 1.65rem;
+            font-weight: 750;
+        }
+
+        section {
+            margin-bottom: 2.5rem;
+        }
+
+        .resources {
+            display: flex;
+            gap: 0.5rem 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        details {
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 0.75rem;
+            margin: 0.7rem 0;
+        }
+
+        summary {
+            cursor: pointer;
+            padding: 0.95rem 1.1rem;
+            color: var(--green);
+            font-weight: 700;
+        }
+
+        .stage-content {
+            padding: 0 1.1rem 1.1rem;
+        }
+
+        .stage-content>p {
+            margin: 0 0 1rem;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+            gap: 1rem;
+        }
+
+        figure {
+            margin: 0;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 0.5rem;
+            background: var(--white);
+        }
+
+        figure a {
+            display: block;
+        }
+
+        figure a:focus-visible {
+            outline-offset: -4px;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            background: var(--mint);
+        }
+
+        figcaption {
+            padding: 0.6rem 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        .note {
+            padding: 1rem 1.2rem;
+            border-left: 4px solid var(--green);
+            background: var(--mint);
+        }
+
+        .actions {
+            padding: clamp(1.5rem, 5vw, 3rem);
+            text-align: center;
+            background: var(--green);
+            color: #fff;
+            border-radius: 0.9rem;
+        }
+
+        .actions a {
+            display: block;
+            width: fit-content;
+            max-width: 100%;
+            margin: 0.75rem auto 0;
+            padding: 0.65rem 1.1rem;
+            border: 2px solid #fff;
+            border-radius: 0.4rem;
+            color: #fff;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .actions .primary {
+            background: #fff;
+            color: var(--green);
+        }
+
+        .actions a:hover {
+            text-decoration: underline;
+        }
+
+        .actions a:focus-visible {
+            outline-color: #ffc47e;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="wrap">
+            <p>Vivian Edema</p>
+            <a href="../index.html#areas">Portfolio Areas</a>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <header class="hero">
+            <p class="label">Project 10 · Python Data Analytics</p>
+            <h1>Loan Default Analysis</h1>
+            <p>
+                A walkthrough of how I inspected and cleaned a loan dataset, created
+                new features, and explored patterns using pandas, Matplotlib and seaborn.
+            </p>
+        </header>
+
+        <dl class="stats" aria-label="Dataset summary">
+            <div>
+                <dt>Source rows</dt>
+                <dd>2,100</dd>
+            </div>
+            <div>
+                <dt>Exact duplicates removed</dt>
+                <dd>100</dd>
+            </div>
+            <div>
+                <dt>Cleaned records</dt>
+                <dd>2,000</dd>
+            </div>
+        </dl>
+
+        <section aria-labelledby="overview">
+            <h2 id="overview">Project overview</h2>
+            <p>
+                I checked data types, missing values and duplicates before preparing
+                the records for exploratory analysis. I then calculated total
+                applicant and co-applicant income and derived a loan-to-income ratio.
+            </p>
+            <div class="resources">
+                <a href="notebooks/loan_analysis.ipynb" download>Download the Jupyter notebook</a>
+                <a href="data/raw/data%20raw_loan_default_dataset_noisy.csv" download>Download the raw CSV</a>
+            </div>
+        </section>
+
+        <section aria-labelledby="workflow">
+            <h2 id="workflow">Analysis walkthrough</h2>
+            <p>Expand a stage to see the notebook screenshots. Select any screenshot to view it at full size.</p>
+            <div id="stages"></div>
+        </section>
+
+        <section aria-labelledby="findings">
+            <h2 id="findings">What the data shows</h2>
+            <p>
+                After removing duplicates, the raw data contains 1,040 records
+                with status <code>Y</code> and 960 with status <code>N</code>.
+                The corrected export encodes these as <code>1</code> and <code>0</code>.
+            </p>
+            <p class="note">
+                The notebook interprets these codes as repaid and default, respectively.
+                Confirm the source definition before reporting a default rate.
+                The original export had a blank <code>Loan_Status</code> column, so the
+                status-based charts should be regenerated with the corrected values
+                before drawing conclusions.
+            </p>
+        </section>
+
+        <section class="actions" aria-labelledby="download">
+            <h2 id="download">Download the cleaned dataset</h2>
+            <p>The CSV contains 2,000 cleaned loan records with restored status codes.</p>
+            <a class="primary" href="data/cleaned/loan_default_dataset_cleaned.csv" download>
+                ↓ Download Cleaned Dataset
+            </a>
+            <a href="../index.html#areas">← Back to Main Portfolio</a>
+        </section>
+    </main>
+
+    <script>
+        const stages = [
+            {
+                title: "Load and inspect the data",
+                description: "Preview the dataset, check data types, and count missing values and duplicate rows.",
+                images: [
+                    "Load dataset and preview column.png",
+                    "Check Data Types.png",
+                    "Summary statistics.png",
+                    "Count missing value.png",
+                    "Check duplicates.png"
+                ]
+            },
+            {
+                title: "Clean the data and create new features",
+                description: "Remove duplicates, handle missing values, standardise text, derive new variables, and export the cleaned records.",
+                images: [
+                    "Remove duplicates.png",
+                    "Handle Missing Value.png",
+                    "Standardise text column.png",
+                    "Convert loan status to numeric.png",
+                    "Create new columns.png",
+                    "Preview Cleaned Dataset.png",
+                    "Final checks of cleaned data.png",
+                    "Cleaned dataset saved successfully.png"
+                ]
+            },
+            {
+                title: "Explore loan amounts and income",
+                description: "Use a scatter plot to compare total income and loan amount, then inspect the distribution of loan amounts.",
+                images: [
+                    "Income vs Loan amount Chart+code.png",
+                    "Loan Amount Distribution- Chart + Code.png"
+                ]
+            },
+            {
+                title: "Review the original status and risk outputs",
+                description: "These screenshots document the original notebook run. Regenerate the status-dependent outputs using the corrected values before interpreting them.",
+                images: [
+                    "Loan default distribution - Chart+code.png",
+                    "Loan default - Chart only.png",
+                    "Credit History vs Default- Chart + Code.png",
+                    "Correlation Matrix- Chart + Code.png",
+                    "Risk Segmentation.png"
+                ]
+            }
+        ];
+
+        const stageList = document.querySelector("#stages");
+
+        for (const [index, stage] of stages.entries()) {
+            const details = document.createElement("details");
+            details.open = index === 0;
+
+            const summary = document.createElement("summary");
+            summary.textContent = stage.title;
+
+            const content = document.createElement("div");
+            content.className = "stage-content";
+
+            const description = document.createElement("p");
+            description.textContent = stage.description;
+
+            const gallery = document.createElement("div");
+            gallery.className = "gallery";
+
+            for (const filename of stage.images) {
+                const label = filename.slice(0, -4);
+                const imagePath = "images/" + encodeURIComponent(filename);
+
+                const figure = document.createElement("figure");
+                const link = document.createElement("a");
+                link.href = imagePath;
+                link.setAttribute("aria-label", "View full-size screenshot: " + label);
+
+                const image = document.createElement("img");
+                image.src = imagePath;
+                image.alt = label;
+                image.loading = "lazy";
+
+                const caption = document.createElement("figcaption");
+                caption.textContent = label;
+
+                link.append(image);
+                figure.append(link, caption);
+                gallery.append(figure);
+            }
+
+            content.append(description, gallery);
+            details.append(summary, content);
+            stageList.append(details);
+        }
+    </script>
+</body>
+
+</html>
